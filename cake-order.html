@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bakery Cake Order Form</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f7f7f7;margin:0;padding:24px} .wrap{max-width:900px;margin:auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.08)} h1{margin-top:0} .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px} label{font-size:14px;font-weight:700;display:block;margin-bottom:6px} input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px} .full{grid-column:1/-1} button{background:#0a7cff;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer} table{width:100%;border-collapse:collapse;margin-top:24px} th,td{border:1px solid #ddd;padding:8px;text-align:left} th{background:#eef5ff} .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+</head>
+<body>
+<div class='wrap'>
+<h1>🎂 Bakery Cake Order Form</h1>
+<p>Fill customer details. Export rows to Google Sheets or connect via Apps Script later.</p>
+<form id='orderForm'>
+<div class='grid'>
+<div><label>Customer Name</label><input required id='name'></div>
+<div><label>Customer Phone Number</label><input required id='phone'></div>
+<div><label>Date</label><input type='date' required id='date'></div>
+<div><label>Image Upload</label><input type='file' accept='image/*' id='image'></div>
+<div><label>Flavour</label><input id='flavour'></div>
+<div><label>Weight</label><input id='weight' placeholder='1 Kg'></div>
+<div><label>Total Payment</label><input type='number' id='total' value='0'></div>
+<div><label>Advanced Payment</label><input type='number' id='advance' value='0'></div>
+<div><label>Remaining Payment</label><input id='remaining' readonly></div>
+<div class='full'><label>Image Link (uploaded image preview)</label><input id='imagelink' readonly></div>
+</div>
+<div class='actions'>
+<button type='submit'>Add Order</button>
+<button type='button' onclick='sendTomorrow()'>✅ Tomorrow all cake orders one click send</button>
+</div>
+</form>
+<table id='tbl'><thead><tr><th>Name</th><th>Phone</th><th>Date</th><th>Flavour</th><th>Weight</th><th>Total</th><th>Advance</th><th>Remaining</th><th>Owner WhatsApp</th></tr></thead><tbody></tbody></table>
+</div>
+<script>
+const total=document.getElementById('total'),adv=document.getElementById('advance'),rem=document.getElementById('remaining');
+function calc(){rem.value=(+total.value||0)-(+adv.value||0)} total.oninput=adv.oninput=calc; calc();
+let orders=[]; const owner='919876543210';
+document.getElementById('image').addEventListener('change',e=>{const f=e.target.files[0]; if(f){document.getElementById('imagelink').value=URL.createObjectURL(f);}});
+document.getElementById('orderForm').onsubmit=(e)=>{e.preventDefault(); calc(); const o={name:name.value,phone:phone.value,date:date.value,flavour:flavour.value,weight:weight.value,total:total.value,advance:advance.value,remaining:rem.value,img:imagelink.value}; orders.push(o); render(); e.target.reset(); calc();};
+function waMsg(o){return encodeURIComponent(`🎂 New Cake Order\nName: ${o.name}\nPhone: ${o.phone}\nDate: ${o.date}\nFlavour: ${o.flavour}\nWeight: ${o.weight}\nTotal: ₹${o.total}\nAdvance: ₹${o.advance}\nRemaining: ₹${o.remaining}\nImage: ${o.img}`)}
+function render(){const tb=document.querySelector('#tbl tbody'); tb.innerHTML=''; orders.forEach(o=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${o.name}</td><td>${o.phone}</td><td>${o.date}</td><td>${o.flavour}</td><td>${o.weight}</td><td>${o.total}</td><td>${o.advance}</td><td>${o.remaining}</td><td><a target='_blank' href='https://wa.me/${owner}?text=${waMsg(o)}'>✅ Auto WhatsApp owner button</a></td>`; tb.appendChild(tr);});}
+function sendTomorrow(){const d=new Date(); d.setDate(d.getDate()+1); const key=d.toISOString().slice(0,10); const list=orders.filter(x=>x.date===key); let txt='🎂 Tomorrow Orders\n\n'; list.forEach((o,i)=>txt+=`${i+1}) ${o.name} - ${o.weight} ${o.flavour}\n`); if(!list.length) txt+='No orders'; window.open(`https://wa.me/${owner}?text=${encodeURIComponent(txt)}`,'_blank');}
+</script>
+</body></html>
